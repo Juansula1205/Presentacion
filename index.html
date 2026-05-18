@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>El Laboratorio de ϕ — Fibonacci y la Proporción Áurea</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #F5E6C0;
+    --gold-dim: #7A6230;
+    --dark: #0E0D0B;
+    --dark2: #1A1915;
+    --dark3: #252420;
+    --surface: #1F1E1A;
+    --text: #F0EDE4;
+    --text-muted: #9A9585;
+    --text-dim: #5A564E;
+    --accent: #8B6FBF;
+    --teal: #4ABFAA;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1rem 3rem;
+    background: rgba(14,13,11,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 0.5px solid rgba(201,168,76,0.15);
+  }
+  .nav-logo { font-family: 'DM Serif Display', serif; font-size: 1.1rem; color: var(--gold); letter-spacing: 0.02em; }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a {
+    font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-muted); text-decoration: none; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  /* SECTIONS */
+  section { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 7rem 5vw 4rem; position: relative; }
+
+  /* HERO */
+  #hero {
+    align-items: flex-start;
+    background: radial-gradient(ellipse 80% 60% at 70% 50%, rgba(201,168,76,0.06) 0%, transparent 70%);
+  }
+  .hero-label {
+    font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--gold); border: 0.5px solid rgba(201,168,76,0.3);
+    padding: 0.35rem 0.9rem; border-radius: 2rem; display: inline-block; margin-bottom: 2.5rem;
+  }
+  .hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    line-height: 1.0;
+    color: var(--text);
+    max-width: 800px;
+    margin-bottom: 1.5rem;
+  }
+  .hero-title span { color: var(--gold); font-style: italic; }
+  .hero-sub {
+    font-size: 1rem; color: var(--text-muted); max-width: 520px; line-height: 1.7;
+    margin-bottom: 3rem;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    background: var(--gold); color: var(--dark); font-weight: 600; font-size: 0.88rem;
+    padding: 0.75rem 1.8rem; border-radius: 2rem; text-decoration: none;
+    letter-spacing: 0.04em; transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .hero-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(201,168,76,0.3); }
+  .hero-spiral {
+    position: absolute; right: 5vw; top: 50%; transform: translateY(-50%);
+    opacity: 0.12; pointer-events: none;
+  }
+
+  /* DIVIDER */
+  .section-tag {
+    font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    line-height: 1.15; margin-bottom: 1.5rem;
+  }
+  .section-title em { color: var(--gold); font-style: italic; }
+
+  /* WHAT IS FIBONACCI */
+  #fibonacci { background: var(--dark2); }
+  .fib-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; margin-top: 3rem; }
+  .fib-sequence {
+    display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0;
+  }
+  .fib-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.9rem; font-weight: 500;
+    background: var(--dark3);
+    border: 0.5px solid rgba(201,168,76,0.2);
+    color: var(--gold);
+    padding: 0.4rem 0.75rem; border-radius: 0.4rem;
+    transition: all 0.3s;
+  }
+  .fib-num.highlight { background: var(--gold); color: var(--dark); border-color: var(--gold); }
+  .fib-formula {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.1rem; color: var(--teal);
+    background: rgba(74,191,170,0.08);
+    border-left: 2px solid var(--teal);
+    padding: 1rem 1.5rem; border-radius: 0 0.5rem 0.5rem 0;
+    margin: 1.5rem 0;
+  }
+  .fib-text { font-size: 0.95rem; line-height: 1.8; color: var(--text-muted); }
+  .fib-text strong { color: var(--text); font-weight: 500; }
+
+  /* CANVAS for spiral */
+  .spiral-box { position: relative; }
+  #fibCanvas { display: block; max-width: 100%; }
+
+  /* GOLDEN RATIO SLIDER */
+  .ratio-demo {
+    margin-top: 2rem;
+    background: var(--dark3);
+    border: 0.5px solid rgba(201,168,76,0.15);
+    border-radius: 1rem; padding: 1.5rem 2rem;
+  }
+  .ratio-demo label { font-size: 0.8rem; color: var(--text-muted); letter-spacing: 0.05em; display: block; margin-bottom: 0.8rem; }
+  .ratio-demo input[type=range] { width: 100%; accent-color: var(--gold); margin-bottom: 0.8rem; }
+  .ratio-display { font-family: 'DM Mono', monospace; font-size: 1.4rem; color: var(--gold); text-align: center; }
+  .ratio-error { font-size: 0.78rem; color: var(--text-dim); text-align: center; margin-top: 0.3rem; }
+
+  /* NATURE SECTION */
+  #naturaleza { background: var(--dark); }
+  .nature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .nature-card {
+    background: var(--surface);
+    border: 0.5px solid rgba(201,168,76,0.12);
+    border-radius: 1rem; padding: 2rem 1.5rem;
+    transition: border-color 0.3s, transform 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .nature-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .nature-card:hover { border-color: rgba(201,168,76,0.35); transform: translateY(-4px); }
+  .nature-card:hover::before { opacity: 1; }
+  .nc-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .nc-title { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; }
+  .nc-text { font-size: 0.85rem; color: var(--text-muted); line-height: 1.7; }
+  .nc-phi { font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--gold); margin-top: 1rem; }
+
+  /* MATH SECTION */
+  #matematica { background: var(--dark2); }
+  .math-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 3rem; }
+  .math-block {
+    border: 0.5px solid rgba(201,168,76,0.15); border-radius: 1rem;
+    padding: 2rem;
+  }
+  .math-block h3 { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.2rem; }
+  .table-fib { width: 100%; border-collapse: collapse; font-family: 'DM Mono', monospace; font-size: 0.82rem; }
+  .table-fib th { color: var(--text-muted); font-weight: 400; text-align: left; padding: 0.4rem 0; border-bottom: 0.5px solid rgba(201,168,76,0.15); }
+  .table-fib td { padding: 0.4rem 0; color: var(--text); border-bottom: 0.5px solid rgba(255,255,255,0.03); }
+  .table-fib td.gold { color: var(--gold); }
+  #convergenceCanvas { width: 100%; height: 200px; display: block; }
+
+  /* PROGRAM SECTION */
+  #programa { background: var(--dark); }
+  .prog-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .prog-module {
+    background: var(--surface);
+    border: 0.5px solid rgba(255,255,255,0.06);
+    border-radius: 1rem; padding: 1.8rem;
+    position: relative;
+  }
+  .prog-num {
+    font-family: 'DM Mono', monospace; font-size: 0.72rem;
+    color: var(--text-dim); margin-bottom: 0.8rem; letter-spacing: 0.1em;
+  }
+  .prog-title { font-size: 1.05rem; font-weight: 600; color: var(--text); margin-bottom: 0.6rem; }
+  .prog-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.7; }
+  .prog-tag {
+    display: inline-block; margin-top: 1rem;
+    font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase;
+    background: rgba(201,168,76,0.1); color: var(--gold);
+    padding: 0.25rem 0.7rem; border-radius: 2rem;
+  }
+  .tech-stack { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 3rem; }
+  .tech-pill {
+    font-family: 'DM Mono', monospace; font-size: 0.8rem;
+    border: 0.5px solid rgba(201,168,76,0.25); color: var(--text-muted);
+    padding: 0.4rem 1rem; border-radius: 2rem;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--dark2); border-top: 0.5px solid rgba(201,168,76,0.1);
+    text-align: center; padding: 3rem;
+  }
+  footer .phi { font-family: 'DM Serif Display', serif; font-size: 3rem; color: var(--gold); opacity: 0.3; }
+  footer p { font-size: 0.8rem; color: var(--text-dim); margin-top: 0.5rem; letter-spacing: 0.05em; }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 2px;
+    background: var(--gold); z-index: 200; transition: width 0.1s;
+    width: 0%;
+  }
+
+  /* ANIMATIONS */
+  .fade-in { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<nav>
+  <div class="nav-logo">ϕ · Fibonacci</div>
+  <div class="nav-links">
+    <a href="#fibonacci">¿Qué es?</a>
+    <a href="#naturaleza">Naturaleza</a>
+    <a href="#matematica">Matemática</a>
+    <a href="#programa">El Programa</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <svg class="hero-spiral" width="520" height="520" viewBox="0 0 520 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M260,260 Q260,60 460,60 Q460,460 60,460 Q60,160 260,160 Q260,360 160,360 Q160,260 260,260" stroke="#C9A84C" stroke-width="1.5" fill="none"/>
+    <path d="M260,260 Q260,160 360,160 Q360,360 160,360 Q160,260 260,260" stroke="#C9A84C" stroke-width="1" fill="none" opacity="0.5"/>
+  </svg>
+  <div class="hero-label">Proyecto de Matemáticas · Icesi 2025</div>
+  <h1 class="hero-title">La Sucesión de<br/><span>Fibonacci</span><br/>y el Número<br/><span>Áureo</span></h1>
+  <p class="hero-sub">¿Cómo puede la modelación computacional de Fibonacci evidenciar patrones de optimización geométrica en la naturaleza y el diseño digital?</p>
+  <a href="#fibonacci" class="hero-cta">Explorar el proyecto →</a>
+</section>
+
+<!-- QUÉ ES FIBONACCI -->
+<section id="fibonacci">
+  <div class="section-tag">01 — Definición</div>
+  <h2 class="section-title">¿Qué es la sucesión<br/>de <em>Fibonacci</em>?</h2>
+
+  <div class="fib-grid">
+    <div>
+      <p class="fib-text"><strong>Una sucesión infinita de números</strong> donde cada término es la suma de los dos anteriores. Parece simple — y lo es. Pero esconde uno de los patrones más profundos de la naturaleza.</p>
+
+      <div class="fib-formula">Fₙ = Fₙ₋₁ + Fₙ₋₂ &nbsp;·&nbsp; F₁=1, F₂=1</div>
+
+      <div class="fib-sequence" id="fibSeq"></div>
+
+      <p class="fib-text" style="margin-top:1.2rem;">Cuando divides cualquier término entre el anterior, la razón se acerca cada vez más a <strong>ϕ ≈ 1.6180339...</strong> el número áureo. Este número aparece en espirales de caracoles, pétalos de flores, galaxias y el arte de Leonardo da Vinci.</p>
+
+      <div class="ratio-demo" style="margin-top:1.5rem;">
+        <label>Mueve el slider: ¿en qué término aparece ϕ?</label>
+        <input type="range" id="termSlider" min="2" max="15" value="5"/>
+        <div class="ratio-display" id="ratioDisplay">—</div>
+        <div class="ratio-error" id="ratioError"></div>
+      </div>
+    </div>
+
+    <div class="spiral-box">
+      <canvas id="fibCanvas" width="400" height="400"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- NATURALEZA -->
+<section id="naturaleza">
+  <div class="section-tag">02 — Conexión con lo visto</div>
+  <h2 class="section-title">Fibonacci en la<br/><em>naturaleza y el diseño</em></h2>
+  <p style="max-width:560px; color:var(--text-muted); font-size:0.95rem; line-height:1.8;">La sucesión conecta directamente con pensamiento espacial-métrico y numérico-variacional — dos ejes de nuestro curso. Estos son los ejemplos más poderosos:</p>
+
+  <div class="nature-grid">
+    <div class="nature-card fade-in">
+      <div class="nc-icon">🌻</div>
+      <div class="nc-title">El Girasol</div>
+      <div class="nc-text">Sus semillas se organizan en 34 espirales en un sentido y 55 en el otro. Ambos son términos consecutivos de Fibonacci — la naturaleza empaqueta el máximo de semillas en el mínimo espacio.</div>
+      <div class="nc-phi">34 / 55 → ϕ⁻¹ ≈ 0.618</div>
+    </div>
+    <div class="nature-card fade-in">
+      <div class="nc-icon">🐚</div>
+      <div class="nc-title">El Caracol Nautilus</div>
+      <div class="nc-text">Su concha crece en espiral logarítmica con razón exactamente ϕ. Cada nueva cámara es ϕ veces más grande que la anterior — una autosimilitud perfecta, fractal por naturaleza.</div>
+      <div class="nc-phi">razón de crecimiento = ϕ ≈ 1.618</div>
+    </div>
+    <div class="nature-card fade-in">
+      <div class="nc-icon">🌌</div>
+      <div class="nc-title">Las Galaxias Espirales</div>
+      <div class="nc-text">Los brazos de la Vía Láctea siguen una espiral logarítmica con ángulo de apertura cercano a la proporción áurea — el mismo patrón que en un caracol, pero a escala cósmica.</div>
+      <div class="nc-phi">ángulo áureo ≈ 137.5°</div>
+    </div>
+    <div class="nature-card fade-in">
+      <div class="nc-icon">🎨</div>
+      <div class="nc-title">El Diseño Digital</div>
+      <div class="nc-text">Twitter, Google, Apple — sus logos usan el rectángulo áureo para proporcionar sus íconos. La razón ϕ hace que los diseños se perciban naturalmente equilibrados al ojo humano.</div>
+      <div class="nc-phi">alto / ancho = ϕ ≈ 1.618</div>
+    </div>
+    <div class="nature-card fade-in">
+      <div class="nc-icon">🌿</div>
+      <div class="nc-title">Filotaxis Vegetal</div>
+      <div class="nc-text">Las hojas de las plantas crecen a 137.5° entre sí — el ángulo áureo. Esto garantiza que cada hoja reciba la máxima luz solar sin tapar a la anterior. Fibonacci como algoritmo de optimización.</div>
+      <div class="nc-phi">137.5° = 360° / ϕ²</div>
+    </div>
+    <div class="nature-card fade-in">
+      <div class="nc-icon">🏛️</div>
+      <div class="nc-title">El Partenón y el Arte</div>
+      <div class="nc-text">Las proporciones del Partenón griego y el Hombre de Vitruvio de da Vinci están construidas sobre el rectángulo áureo. La "proporción divina" (Livio, 2002) como puente entre matemáticas y estética.</div>
+      <div class="nc-phi">Fuente: Livio (2002), Dunlap (1997)</div>
+    </div>
+  </div>
+</section>
+
+<!-- MATEMÁTICA -->
+<section id="matematica">
+  <div class="section-tag">03 — Base matemática</div>
+  <h2 class="section-title">Convergencia hacia<br/><em>ϕ = 1.6180339...</em></h2>
+
+  <div class="math-cols">
+    <div class="math-block">
+      <h3>Razón Fₙ / Fₙ₋₁ → ϕ</h3>
+      <table class="table-fib" id="fibTable">
+        <thead>
+          <tr><th>n</th><th>Fₙ</th><th>Fₙ₋₁</th><th>Razón</th><th>Error vs ϕ</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="math-block">
+      <h3>Gráfico de convergencia</h3>
+      <canvas id="convergenceCanvas"></canvas>
+      <p style="font-size:0.75rem; color:var(--text-dim); margin-top:0.8rem; line-height:1.6;">La curva roja se acerca infinitamente a ϕ ≈ 1.618 (línea dorada) pero nunca lo toca en número finito de pasos — eso es la <em style="color:var(--text-muted)">convergencia</em>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAMA -->
+<section id="programa">
+  <div class="section-tag">04 — La Maqueta Digital</div>
+  <h2 class="section-title">El Laboratorio de <em>ϕ</em></h2>
+  <p style="max-width:600px; color:var(--text-muted); font-size:0.95rem; line-height:1.8;">Una aplicación web interactiva que corre directo en el navegador. El público escanea un código QR y entra al laboratorio. Sin instalar nada. 100% digital.</p>
+
+  <div class="prog-grid">
+    <div class="prog-module">
+      <div class="prog-num">MÓDULO 01</div>
+      <div class="prog-title">La Sucesión Viva</div>
+      <div class="prog-desc">El usuario mueve un slider y ve cómo crece la sucesión término a término. Cada número aparece animado y la espiral de Fibonacci se construye en tiempo real sobre el canvas.</div>
+      <span class="prog-tag">Slider interactivo</span>
+    </div>
+    <div class="prog-module">
+      <div class="prog-num">MÓDULO 02</div>
+      <div class="prog-title">Convergencia a ϕ</div>
+      <div class="prog-desc">Una gráfica que se dibuja sola mostrando cómo la razón Fₙ/Fₙ₋₁ se acerca a 1.618... El usuario ve en tiempo real que la razón nunca llega exacta, pero converge infinitamente.</div>
+      <span class="prog-tag">Gráfico en tiempo real</span>
+    </div>
+    <div class="prog-module">
+      <div class="prog-num">MÓDULO 03</div>
+      <div class="prog-title">El Reto de Precisión</div>
+      <div class="prog-desc">El usuario ajusta un cursor para "encajar" la espiral sobre imágenes reales: un girasol, una galaxia. El programa calcula el porcentaje de error respecto a ϕ — convirtiendo la exposición en un reto matemático.</div>
+      <span class="prog-tag">Feedback inmediato</span>
+    </div>
+    <div class="prog-module">
+      <div class="prog-num">MÓDULO 04</div>
+      <div class="prog-title">El Rectángulo Áureo</div>
+      <div class="prog-desc">El usuario arrastra cuadrados para construir el rectángulo áureo paso a paso. El programa verifica si la proporción es correcta y muestra cuánto se aleja de ϕ ≈ 1.618.</div>
+      <span class="prog-tag">Construcción digital</span>
+    </div>
+  </div>
+
+  <div class="tech-stack">
+    <div class="tech-pill">HTML5</div>
+    <div class="tech-pill">CSS3</div>
+    <div class="tech-pill">JavaScript</div>
+    <div class="tech-pill">Canvas API</div>
+    <div class="tech-pill">Compartir por QR</div>
+  </div>
+</section>
+
+<footer>
+  <div class="phi">ϕ</div>
+  <p>Sucesión de Fibonacci · Proporción Áurea · Icesi 2025</p>
+  <p style="margin-top:0.3rem;">Livio (2002) · Dunlap (1997)</p>
+</footer>
+
+<script>
+// ---- PROGRESS BAR ----
+window.addEventListener('scroll', () => {
+  const total = document.body.scrollHeight - window.innerHeight;
+  document.getElementById('progressBar').style.width = (window.scrollY / total * 100) + '%';
+});
+
+// ---- FIBONACCI SEQUENCE ----
+function fibSeq(n) {
+  const seq = [1, 1];
+  for (let i = 2; i < n; i++) seq.push(seq[i-1] + seq[i-2]);
+  return seq;
+}
+const PHI = (1 + Math.sqrt(5)) / 2;
+
+// Render sequence pills
+const seqEl = document.getElementById('fibSeq');
+const seq = fibSeq(15);
+seq.forEach((n, i) => {
+  const el = document.createElement('div');
+  el.className = 'fib-num';
+  el.textContent = n;
+  el.id = 'fn' + i;
+  seqEl.appendChild(el);
+});
+
+// Slider
+const slider = document.getElementById('termSlider');
+const ratioDisplay = document.getElementById('ratioDisplay');
+const ratioError = document.getElementById('ratioError');
+slider.addEventListener('input', () => {
+  const idx = parseInt(slider.value);
+  const ratio = seq[idx] / seq[idx - 1];
+  const error = Math.abs(ratio - PHI) / PHI * 100;
+  ratioDisplay.textContent = ratio.toFixed(6);
+  ratioError.textContent = `Error respecto a ϕ: ${error.toFixed(4)}%`;
+  document.querySelectorAll('.fib-num').forEach((el, i) => {
+    el.classList.toggle('highlight', i === idx || i === idx - 1);
+  });
+});
+slider.dispatchEvent(new Event('input'));
+
+// ---- FIBONACCI SPIRAL CANVAS ----
+const canvas = document.getElementById('fibCanvas');
+const ctx = canvas.getContext('2d');
+function drawSpiral() {
+  ctx.clearRect(0, 0, 400, 400);
+  const fib = [1,1,2,3,5,8,13,21,34,55];
+  const scale = 3.2;
+  const cx = 200, cy = 200;
+  let x = cx, y = cy;
+  const dirs = [[1,0],[0,-1],[-1,0],[0,1]];
+  let d = 0;
+  ctx.strokeStyle = 'rgba(201,168,76,0.15)';
+  ctx.lineWidth = 0.5;
+  fib.forEach((f, i) => {
+    const s = f * scale;
+    const [dx, dy] = dirs[d % 4];
+    const rx = x + (dx === 1 ? 0 : dx === -1 ? -s : dx === 0 && dy === -1 ? -s : 0);
+    const ry = y + (dy === 1 ? 0 : dy === -1 ? -s : dy === 0 && dx === 1 ? -s : 0);
+    ctx.strokeRect(rx, ry, s, s);
+    x += dx * s; y += dy * s;
+    d++;
+  });
+  // Draw spiral arcs
+  let ax = cx, ay = cy; d = 0; x = cx; y = cy;
+  ctx.beginPath();
+  ctx.strokeStyle = '#C9A84C';
+  ctx.lineWidth = 1.5;
+  fib.forEach((f, i) => {
+    const s = f * scale;
+    const corners = [
+      [x, y], [x + s, y], [x + s, y - s], [x, y - s]
+    ];
+    const [dx, dy] = dirs[d % 4];
+    let startAngle, endAngle, arcX, arcY;
+    if (d % 4 === 0) { arcX = x + s; arcY = y; startAngle = Math.PI; endAngle = 1.5 * Math.PI; }
+    else if (d % 4 === 1) { arcX = x + s; arcY = y - s; startAngle = 0.5 * Math.PI; endAngle = Math.PI; }
+    else if (d % 4 === 2) { arcX = x; arcY = y - s; startAngle = 0; endAngle = 0.5 * Math.PI; }
+    else { arcX = x; arcY = y; startAngle = 1.5 * Math.PI; endAngle = 2 * Math.PI; }
+    ctx.arc(arcX, arcY, s, startAngle, endAngle, false);
+    x += dx * s; y += dy * s; d++;
+  });
+  ctx.stroke();
+  // Center dot
+  ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI*2);
+  ctx.fillStyle = '#C9A84C'; ctx.fill();
+}
+drawSpiral();
+
+// ---- FIBONACCI TABLE ----
+const tbody = document.querySelector('#fibTable tbody');
+const bigSeq = fibSeq(12);
+for (let i = 1; i < bigSeq.length; i++) {
+  const ratio = bigSeq[i] / bigSeq[i-1];
+  const err = (Math.abs(ratio - PHI) / PHI * 100).toFixed(3);
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${i+1}</td><td>${bigSeq[i]}</td><td>${bigSeq[i-1]}</td><td class="gold">${ratio.toFixed(5)}</td><td style="color:var(--text-dim)">${err}%</td>`;
+  tbody.appendChild(tr);
+}
+
+// ---- CONVERGENCE CHART ----
+const cvs = document.getElementById('convergenceCanvas');
+cvs.width = cvs.offsetWidth || 400;
+cvs.height = 200;
+const cctx = cvs.getContext('2d');
+function drawConvergence() {
+  const W = cvs.width, H = cvs.height;
+  cctx.clearRect(0, 0, W, H);
+  const ratios = [];
+  const s = fibSeq(16);
+  for (let i = 1; i < s.length; i++) ratios.push(s[i]/s[i-1]);
+  const minR = 1.0, maxR = 2.2;
+  const toY = r => H - ((r - minR) / (maxR - minR)) * H * 0.85 - H*0.07;
+  const toX = i => (i / (ratios.length - 1)) * W;
+  // PHI line
+  cctx.beginPath(); cctx.setLineDash([4,4]);
+  cctx.strokeStyle = 'rgba(201,168,76,0.5)'; cctx.lineWidth = 1;
+  const phiY = toY(PHI);
+  cctx.moveTo(0, phiY); cctx.lineTo(W, phiY); cctx.stroke();
+  cctx.setLineDash([]);
+  // Ratio curve
+  cctx.beginPath(); cctx.strokeStyle = '#4ABFAA'; cctx.lineWidth = 2;
+  ratios.forEach((r, i) => {
+    if (i === 0) cctx.moveTo(toX(i), toY(r));
+    else cctx.lineTo(toX(i), toY(r));
+  });
+  cctx.stroke();
+  // Points
+  ratios.forEach((r, i) => {
+    cctx.beginPath(); cctx.arc(toX(i), toY(r), 3, 0, Math.PI*2);
+    cctx.fillStyle = '#4ABFAA'; cctx.fill();
+  });
+  // Label
+  cctx.fillStyle = 'rgba(201,168,76,0.6)'; cctx.font = '11px DM Mono, monospace';
+  cctx.fillText('ϕ = 1.61803...', W - 110, phiY - 6);
+}
+drawConvergence();
+
+// ---- FADE IN ----
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
